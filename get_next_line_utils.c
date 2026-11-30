@@ -12,6 +12,10 @@
 
 #include "get_next_line.h"
 
+/*
+ * Move unreturned bytes to the beginning of the buffer
+ * to reclaim consumed space without allocating new memory.
+ */
 void	ft_buffer_compact(t_buffer *buffer)
 {
 	size_t	remaining;
@@ -30,6 +34,12 @@ void	ft_buffer_compact(t_buffer *buffer)
 	buffer->end = remaining;
 }
 
+/*
+ * Ensure sufficient contiguous space for additional bytes
+ * through direct reuse, compaction, or geometric growth.
+ * Protect capacity calculations against integer overflow.
+ * Return 1 on success or 0 on failure.
+ */
 int	ft_buffer_reserve(t_buffer *buffer, size_t additional)
 {
 	size_t	remaining;
@@ -51,6 +61,10 @@ int	ft_buffer_reserve(t_buffer *buffer, size_t additional)
 	return (ft_buffer_grow(buffer, new_capacity));
 }
 
+/*
+ * Calculate the next suitable capacity using geometric growth.
+ * Fall back to the required capacity if doubling would overflow.
+ */
 size_t	ft_next_capacity(size_t capacity, size_t required)
 {
 	size_t	new_capacity;
@@ -70,6 +84,11 @@ size_t	ft_next_capacity(size_t capacity, size_t required)
 	return (new_capacity);
 }
 
+/*
+ * Allocate a larger buffer and preserve only unreturned bytes.
+ * Replace the old allocation after successful allocation and copying.
+ * Return 1 on success or 0 on allocation failure.
+ */
 int	ft_buffer_grow(t_buffer *buffer, size_t new_capacity)
 {
 	size_t	i;
@@ -94,6 +113,10 @@ int	ft_buffer_grow(t_buffer *buffer, size_t new_capacity)
 	return (1);
 }
 
+/*
+ * Search the valid buffer range [from, end) for a newline.
+ * Store its index and return 1 if found, otherwise return 0.
+ */
 int	ft_buffer_newline(t_buffer *buffer, size_t from, size_t *index)
 {
 	size_t	i;

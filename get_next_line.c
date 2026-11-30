@@ -12,6 +12,10 @@
 
 #include "get_next_line.h"
 
+/*
+ * Extract bytes into an independently allocated, null-terminated string.
+ * Advance the start index only after successful allocation and copying.
+ */
 char	*ft_buffer_extract(t_buffer *buffer, size_t length)
 {
 	char	*line;
@@ -35,6 +39,11 @@ char	*ft_buffer_extract(t_buffer *buffer, size_t length)
 	return (line);
 }
 
+/*
+ * Search existing buffered data before reading additional bytes.
+ * Scan newly appended bytes to avoid redundant searches.
+ * Return 1 on newline, 0 on EOF, or -1 on failure.
+ */
 int	ft_buffer_fill(int fd, t_buffer *buffer, size_t *newline)
 {
 	ssize_t	bytes_read;
@@ -58,6 +67,10 @@ int	ft_buffer_fill(int fd, t_buffer *buffer, size_t *newline)
 	}
 }
 
+/*
+ * Release the internal allocation and reset the buffer
+ * to its initial empty state.
+ */
 void	ft_buffer_clear(t_buffer *buffer)
 {
 	free(buffer->data);
@@ -67,6 +80,12 @@ void	ft_buffer_clear(t_buffer *buffer)
 	buffer->end = 0;
 }
 
+/*
+ * Return the next line from a file descriptor using persistent
+ * buffer state across successive calls.
+ * Return NULL at EOF with no remaining data or on failure.
+ * The caller is responsible for freeing the returned line.
+ */
 char	*get_next_line(int fd)
 {
 	static t_buffer	buffer;
