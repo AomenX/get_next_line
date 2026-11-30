@@ -12,6 +12,12 @@
 
 #include "get_next_line_bonus.h"
 
+/*
+ * Find the node associated with the requested file descriptor.
+ * If none exists, allocate and initialize a new node
+ * and insert it at the beginning of the linked list.
+ * Return NULL if allocation fails.
+ */
 t_gnl_node	*ft_get_node(t_gnl_node **head, int fd)
 {
 	t_gnl_node	*node;
@@ -36,6 +42,11 @@ t_gnl_node	*ft_get_node(t_gnl_node **head, int fd)
 	return (node);
 }
 
+/*
+ * Remove a node using a pointer-to-pointer traversal,
+ * allowing uniform removal from any position in the list.
+ * Release both the internal buffer and the node itself.
+ */
 void	ft_remove_node(t_gnl_node **head, t_gnl_node *node)
 {
 	t_gnl_node	**link;
@@ -50,6 +61,10 @@ void	ft_remove_node(t_gnl_node **head, t_gnl_node *node)
 	free(node);
 }
 
+/*
+ * Extract bytes into an independently allocated, null-terminated string.
+ * Advance the start index only after successful allocation and copying.
+ */
 char	*ft_buffer_extract(t_buffer *buffer, size_t length)
 {
 	char	*line;
@@ -73,6 +88,11 @@ char	*ft_buffer_extract(t_buffer *buffer, size_t length)
 	return (line);
 }
 
+/*
+ * Search existing buffered data before reading additional bytes.
+ * Scan newly appended bytes to avoid redundant searches.
+ * Return 1 on newline, 0 on EOF, or -1 on failure.
+ */
 int	ft_buffer_fill(int fd, t_buffer *buffer, size_t *newline)
 {
 	ssize_t	bytes_read;
@@ -96,6 +116,12 @@ int	ft_buffer_fill(int fd, t_buffer *buffer, size_t *newline)
 	}
 }
 
+/*
+ * Return the next line using independent state for each descriptor.
+ * A single static head pointer preserves the linked list across calls.
+ * Release descriptor state on failure or when buffered data is consumed.
+ * The caller is responsible for freeing the returned line.
+ */
 char	*get_next_line(int fd)
 {
 	static t_gnl_node	*head;
