@@ -23,6 +23,11 @@
 #  define BUFFER_SIZE 42
 # endif
 
+/*
+ * Dynamically resizable byte buffer.
+ * Unreturned data occupies the half-open interval [start, end).
+ * Invariant: 0 <= start <= end <= capacity.
+ */
 typedef struct s_buffer
 {
 	char	*data;
